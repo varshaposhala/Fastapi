@@ -1,6 +1,10 @@
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI,Request
+# from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
 app=FastAPI()
+templates=Jinja2Templates(directory="templates")
+app.mount("/static",StaticFiles(directory="static"),name="static")
 posts: list[dict] = [
     {
         "id": 1,
@@ -17,10 +21,10 @@ posts: list[dict] = [
         "date_posted": "April 21, 2025",
     },
 ]
-@app.get("/",response_class=HTMLResponse,include_in_schema=False) # these api requests are not visible in documentations by include in schema set to false
-@app.get("/posts",response_class=HTMLResponse,include_in_schema=False) # these api requests are not visible in documentations
-def hello():
-    return f"<h1>{posts[0]["title"]}</h1>"
+@app.get("/",include_in_schema=False) # these api requests are not visible in documentations by include in schema set to false
+@app.get("/posts",include_in_schema=False) # these api requests are not visible in documentations
+def home(request:Request):
+    return templates.TemplateResponse(request,"home.html",{"posts":posts,"title":"home"})
 @app.get("/api/posts")
 def get_posts():
     return posts
